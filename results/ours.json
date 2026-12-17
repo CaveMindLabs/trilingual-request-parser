@@ -1,0 +1,122 @@
+{
+  "who": "ours",
+  "base": {
+    "pretrained_model_name_or_path": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "compare": {
+    "all": {
+      "requests": 1500,
+      "intent": 88.4,
+      "slots": 75.8,
+      "whole": 65.9,
+      "whole_margin": 2.4,
+      "unusable": 0.0
+    },
+    "en": {
+      "requests": 500,
+      "intent": 90.2,
+      "slots": 79.4,
+      "whole": 69.8,
+      "whole_margin": 4.0,
+      "unusable": 0.0
+    },
+    "fr": {
+      "requests": 500,
+      "intent": 90.0,
+      "slots": 74.7,
+      "whole": 65.4,
+      "whole_margin": 4.2,
+      "unusable": 0.0
+    },
+    "zh": {
+      "requests": 500,
+      "intent": 85.0,
+      "slots": 73.2,
+      "whole": 62.4,
+      "whole_margin": 4.2,
+      "unusable": 0.0
+    }
+  },
+  "seconds_per_request": 0.026,
+  "machine": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "date": "2026-12-17",
+  "run": "first",
+  "epoch": 3,
+  "whole_test": {
+    "all": {
+      "requests": 8922,
+      "intent": 87.7,
+      "slots": 77.2,
+      "whole": 67.6,
+      "whole_margin": 1.0,
+      "unusable": 0.0
+    },
+    "en": {
+      "requests": 2974,
+      "intent": 89.6,
+      "slots": 81.7,
+      "whole": 72.9,
+      "whole_margin": 1.6,
+      "unusable": 0.0
+    },
+    "fr": {
+      "requests": 2974,
+      "intent": 88.5,
+      "slots": 75.0,
+      "whole": 66.3,
+      "whole_margin": 1.7,
+      "unusable": 0.0
+    },
+    "zh": {
+      "requests": 2974,
+      "intent": 85.0,
+      "slots": 74.9,
+      "whole": 63.5,
+      "whole_margin": 1.7,
+      "unusable": 0.0
+    }
+  },
+  "whole_test_without_seen": {
+    "all": {
+      "requests": 8450,
+      "intent": 87.5,
+      "slots": 76.7,
+      "whole": 66.6,
+      "whole_margin": 1.0,
+      "unusable": 0.0
+    },
+    "en": {
+      "requests": 2953,
+      "intent": 89.6,
+      "slots": 81.6,
+      "whole": 72.7,
+      "whole_margin": 1.6,
+      "unusable": 0.0
+    },
+    "fr": {
+      "requests": 2824,
+      "intent": 88.1,
+      "slots": 74.5,
+      "whole": 65.0,
+      "whole_margin": 1.8,
+      "unusable": 0.0
+    },
+    "zh": {
+      "requests": 2673,
+      "intent": 84.6,
+      "slots": 73.6,
+      "whole": 61.5,
+      "whole_margin": 1.8,
+      "unusable": 0.0
+    }
+  },
+  "mistakes": {
+    "answers": 8922,
+    "wrong_intent": 1094,
+    "right_intent_wrong_details": 1798,
+    "intent_not_in_the_list": 10,
+    "slot_name_not_in_the_list": 15,
+    "value_not_in_the_request": 9
+  }
+}

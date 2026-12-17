@@ -27,7 +27,7 @@ from .nearest import Nearest
 from .prepare import read
 from .prompt import for_the_base_model, ours
 from .run_model import answers, device, load
-from .score import by_language
+from .score import by_language, mistakes
 from .settings import LANGUAGES, RELEASE, RESULTS, ROOT, RUNS, SETTINGS, base
 
 
@@ -54,16 +54,36 @@ def prompts_for(who: str, rows: list[dict], tokenizer) -> list[str]:
     return [chat(for_the_base_model(row["request"], intents, slot_names, close[row["language"]].to(row["request"], 8))) for row in rows]
 
 
+def scores(rows: list[dict], trained: bool) -> dict:
+    found = {"compare": by_language([row for row in rows if row["compare"]])}
+    if trained:
+        found["whole_test"] = by_language(rows)
+        found["whole_test_without_seen"] = by_language([row for row in rows if not row["seen"]])
+        found["mistakes"] = mistakes(rows, *names())
+    return found
+
+
 def main() -> None:
     ask = argparse.ArgumentParser()
     ask.add_argument("who", choices=("base", "base-nearest", "ours", "published"))
     ask.add_argument("--run", default="first", help="the training run, for ours")
     ask.add_argument("--batch", type=int)
     ask.add_argument("--limit", type=int, help="only the first N requests of each language: to try the script")
+    ask.add_argument("--again", action="store_true", help="score the saved answers again, without the model")
     given = ask.parse_args()
 
-    rows = read("test")
     trained = given.who in ("ours", "published")
+    out = RUNS / "answers"
+    out.mkdir(parents=True, exist_ok=True)
+    label = given.who if given.who != "ours" else f"ours-{given.run}"
+    where = RESULTS / f"{given.who}.json" if not given.limit else out / f"{label}-try.json"
+    if given.again:
+        rows = [json.loads(line) for line in (out / f"{label}.jsonl").read_text(encoding="utf-8").splitlines()]
+        found = json.loads(where.read_text(encoding="utf-8")) | scores(rows, trained)
+        where.write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(found, indent=2))
+        return
+    rows = read("test")
     if not trained:
         rows = [row for row in rows if row["compare"]]
     if given.limit:
@@ -88,24 +108,17 @@ def main() -> None:
         row["said"] = text
         row["said_intent"], row["said_slots"], row["clean"] = read_answer(text)
 
-    out = RUNS / "answers"
-    out.mkdir(parents=True, exist_ok=True)
-    label = given.who if given.who != "ours" else f"ours-{given.run}"
     (out / f"{label}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     found = {
         "who": given.who,
         "base": {k: str(v) for k, v in base().items()},
-        "compare": by_language([row for row in rows if row["compare"]]),
         "seconds_per_request": round(spent / len(rows), 3),
         "machine": torch.cuda.get_device_name(0) if device() == "cuda" else "processor",
         "date": datetime.date.today().isoformat(),
     }
     if chosen:
         found["run"], found["epoch"] = given.run, chosen["epoch"]
-    if trained:
-        found["whole_test"] = by_language(rows)
-        found["whole_test_without_seen"] = by_language([row for row in rows if not row["seen"]])
-    where = RESULTS / f"{given.who}.json" if not given.limit else out / f"{label}-try.json"
+    found |= scores(rows, trained)
     where.write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(found, indent=2))
 

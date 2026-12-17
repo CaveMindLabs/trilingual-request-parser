@@ -46,6 +46,21 @@ def score(rows: list[dict]) -> dict:
     }
 
 
+def mistakes(rows: list[dict], intents: list[str], slot_names: list[str]) -> dict:
+    """What kind of mistake, in numbers of answers."""
+    wrong_intent = [r for r in rows if r["said_intent"].strip() != r["intent"]]
+    wrong_detail = [r for r in rows if r["said_intent"].strip() == r["intent"] and pairs(r["slots"], r["language"]) != pairs(r["said_slots"], r["language"])]
+    copied = lambda r: all(same(v, "zh") in same(r["request"], "zh") for values in r["said_slots"].values() for v in values)
+    return {
+        "answers": len(rows),
+        "wrong_intent": len(wrong_intent),
+        "right_intent_wrong_details": len(wrong_detail),
+        "intent_not_in_the_list": sum(r["said_intent"].strip() not in intents for r in rows),
+        "slot_name_not_in_the_list": sum(any(name not in slot_names for name in r["said_slots"]) for r in rows),
+        "value_not_in_the_request": sum(not copied(r) for r in rows),
+    }
+
+
 def by_language(rows: list[dict]) -> dict:
     found = {"all": score(rows)}
     for language in ("en", "fr", "zh"):

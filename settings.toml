@@ -12,7 +12,7 @@ revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 [lora]
 rank = 16
 alpha = 32
-dropout = 0.0           # any other value nearly doubles the memory of a step
+dropout = 0.0           # 0.05 took 0.5 GB more at the peak, and spilled over a card of 8 GB
 modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 [training]
