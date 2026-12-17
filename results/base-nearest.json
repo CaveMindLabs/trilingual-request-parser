@@ -1,0 +1,44 @@
+{
+  "who": "base-nearest",
+  "base": {
+    "pretrained_model_name_or_path": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "seconds_per_request": 0.248,
+  "machine": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "date": "2026-12-17",
+  "compare": {
+    "all": {
+      "requests": 1500,
+      "intent": 82.1,
+      "slots": 63.9,
+      "whole": 50.8,
+      "whole_margin": 2.5,
+      "unusable": 0.7
+    },
+    "en": {
+      "requests": 500,
+      "intent": 85.6,
+      "slots": 69.4,
+      "whole": 56.0,
+      "whole_margin": 4.4,
+      "unusable": 0.8
+    },
+    "fr": {
+      "requests": 500,
+      "intent": 81.8,
+      "slots": 61.9,
+      "whole": 47.6,
+      "whole_margin": 4.4,
+      "unusable": 0.2
+    },
+    "zh": {
+      "requests": 500,
+      "intent": 78.8,
+      "slots": 60.2,
+      "whole": 48.8,
+      "whole_margin": 4.4,
+      "unusable": 1.2
+    }
+  }
+}

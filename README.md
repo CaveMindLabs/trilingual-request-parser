@@ -4,11 +4,11 @@ A small language model that reads a short request in **English, French or Tradit
 Chinese** and turns it into a clean instruction for software: what the person wants (the
 *intent*) and the details (the *slots*), as JSON that a program can use as it is.
 
-| Request | Answer |
+| Request | The model's answer |
 |---|---|
-| wake me up at nine am on friday | `{"intent": "alarm_set", "slots": {"time": ["nine am"], "date": ["friday"]}}` |
-| réveille-moi à neuf heures du matin le vendredi | `{"intent": "alarm_set", "slots": {"time": ["neuf heures du matin"], "date": ["vendredi"]}}` |
-| 禮拜五早上九點叫醒我 | `{"intent": "alarm_set", "slots": {"date": ["禮拜五"], "time": ["早上九點"]}}` |
+| what is the weather in paris tomorrow | `{"intent": "weather_query", "slots": {"place_name": ["paris"], "date": ["tomorrow"]}}` |
+| mets du jazz dans le salon | `{"intent": "play_music", "slots": {"music_genre": ["jazz"], "house_place": ["salon"]}}` |
+| 幫我訂一張去台中的高鐵票 | `{"intent": "transport_ticket", "slots": {"place_name": ["台中"], "transport_type": ["高鐵"]}}` |
 
 It is [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), fine-tuned in one hour on a laptop's
 graphics card (RTX 4060, 8 GB), on the three languages of Amazon's
@@ -23,18 +23,28 @@ The same 500 requests in each language, which training never saw, and the share 
 are **entirely right**: the intent, and every detail.
 
 <!-- compare -->
-
+| | English | French | Traditional Chinese | The three | Answers a program cannot read |
+|---|---:|---:|---:|---:|---:|
+| Before: the base model, told every name, the rules and 6 examples | 14.8% | 10.8% | 10.8% | 12.1% | 0.6% |
+| Before, helped more: the 8 closest training requests as its examples | 56.0% | 47.6% | 48.8% | 50.8% | 0.7% |
+| **After the training** | 69.8% | 65.4% | 62.4% | 65.9% | 0.0% |
 <!-- end -->
 
 The base model is not left alone with the question: it is given the 60 intents, the 55 names of
-details, the rules and examples.
+details, the rules and examples: about 800 tokens (pieces of words) for each request. The trained
+model is told one sentence: 32 tokens, the request included.
 
 ### Against the dataset's own authors
 
 The whole test part of MASSIVE, 2,974 requests per language:
 
 <!-- whole -->
-
+| Language | Intent right | Details right (F1) | Whole answer right | The dataset's paper, whole answer |
+|---|---:|---:|---:|---:|
+| English | 89.6% | 81.7% | **72.9%** (± 1.6) | 72.5% (± 1.6) |
+| French | 88.5% | 75.0% | **66.3%** (± 1.7) | 66.2% (± 1.7) |
+| Traditional Chinese | 85.0% | 74.9% | **63.5%** (± 1.7) | 61.0% (± 1.8) |
+| The three | 87.7% | 77.2% | **67.6%** (± 1.0) | |
 <!-- end -->
 
 The last column is their best model, mT5 Base, trained on the 51 languages at once
@@ -57,9 +67,10 @@ Many of the mistakes are cases where two people would not agree either:
 | 別讓我忘記我要買禮物給我妹妹 | a relation: "妹妹" | an event: "買禮物給我妹妹" |
 | mild or heavy weather | two details: "mild", "heavy" | one detail: "mild or heavy" |
 
-Others are plain mistakes: the single word "veganism" came back as a recipe, with a detail called
-`diet_type`, a name that does not exist. And some are the data's own: "do i need a brolly today"
-asks for an umbrella in English, and for a car in Chinese.
+Others are plain mistakes: in "réveille-moi vendredi à neuf heures" the time came back as "neuf",
+without its "heures"; the single word "veganism" became a recipe, with a detail called `diet_type`,
+a name that does not exist. And some are the data's own: "will i need to carry
+around a brolly today" asks about an umbrella in English, and about a car in Chinese.
 
 Short requests repeat in everyday speech, so 0.7% of the English test requests, 5.0% of the
 French and 10.1% of the Chinese ones are also, word for word, among the training ones. Without
@@ -81,7 +92,7 @@ temperature 0.
 
 ## Do it all again
 
-You need Docker, an NVIDIA card with 8 GB of memory and about 15 GB of disk.
+You need Docker, an NVIDIA card with 8 GB of memory and about 20 GB of disk.
 
 ```bash
 git clone https://github.com/gildasZ/trilingual-request-parser.git
@@ -95,8 +106,8 @@ Each step is one command, after `docker compose run --rm lab`:
 |---|---|---|
 | The tests | `python -m unittest` | seconds |
 | The data | `python -m request_parser.prepare` | seconds |
-| The base model, before any training | `python -m request_parser.evaluate base` | 8 minutes |
-| The same, helped by the closest examples | `python -m request_parser.evaluate base-nearest` | 8 minutes |
+| The base model, before any training | `python -m request_parser.evaluate base --batch 16` | 6 minutes |
+| The same, helped by the closest examples | `python -m request_parser.evaluate base-nearest --batch 16` | 7 minutes |
 | The training | `python -m request_parser.train --run first` | 61 minutes |
 | The trained model, on the whole test | `python -m request_parser.evaluate ours --run first` | 4 minutes |
 | The folder to publish | `python -m request_parser.release --run first` | 1 minute |
@@ -107,7 +118,7 @@ Without training anything, to use the published model or to check the figures ab
 | Step | Command |
 |---|---|
 | The model and the examples, from Hugging Face | `python -m request_parser.sync pull` |
-| One request | `python -m request_parser.ask "réveille-moi vendredi à neuf heures"` |
+| One request | `python -m request_parser.ask "mets du jazz dans le salon"` |
 | The whole test again | `python -m request_parser.evaluate published` |
 
 The heavy files land in the folder `store`, never in git. Training again from zero gives very

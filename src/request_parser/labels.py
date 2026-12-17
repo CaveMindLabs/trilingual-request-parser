@@ -1,6 +1,6 @@
 """The answer: what the person wants (the intent) and the details (the slots), as JSON.
 
-    {"intent": "alarm_set", "slots": {"date": ["vendredi"], "time": ["neuf heures"]}}
+    {"intent": "play_music", "slots": {"music_genre": ["jazz"], "house_place": ["salon"]}}
 
 A slot always holds a list, even for one value: about 3 requests in 100 name the same kind of
 detail twice ("a meeting with John and Mary"), and a program should not have to ask each time

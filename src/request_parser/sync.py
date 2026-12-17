@@ -12,7 +12,7 @@ import sys
 
 from huggingface_hub import HfApi, snapshot_download
 
-from .settings import DATA, RELEASE, SETTINGS
+from .settings import DATA, RELEASE, ROOT, SETTINGS
 
 OWNER = SETTINGS["publish"]["owner"]
 PLACES = {"model": ("model", f"{OWNER}/{SETTINGS['publish']['model']}"), "data": ("dataset", f"{OWNER}/{SETTINGS['publish']['data']}")}
@@ -30,6 +30,8 @@ def pull() -> None:
 def push() -> None:
     api = HfApi()
     print("signed in as", api.whoami()["name"])
+    shutil.copy(ROOT / "cards" / "MODEL_CARD.md", RELEASE / "model" / "README.md")
+    shutil.copy(ROOT / "cards" / "DATA_CARD.md", RELEASE / "data" / "README.md")
     for folder, (kind, name) in PLACES.items():
         api.create_repo(name, repo_type=kind, private=True, exist_ok=True)
         sent = api.upload_folder(repo_id=name, repo_type=kind, folder_path=RELEASE / folder, commit_message="The files of this version", ignore_patterns=[".cache/*"])

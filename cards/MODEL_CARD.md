@@ -25,8 +25,14 @@ Traditional Chinese** and turns it into a clean instruction for software: what t
 (the *intent*) and the details (the *slots*), as JSON.
 
 ```text
-réveille-moi vendredi à neuf heures
-{"intent": "alarm_set", "slots": {"date": ["vendredi"], "time": ["neuf heures"]}}
+mets du jazz dans le salon
+{"intent": "play_music", "slots": {"music_genre": ["jazz"], "house_place": ["salon"]}}
+
+what is the weather in paris tomorrow
+{"intent": "weather_query", "slots": {"place_name": ["paris"], "date": ["tomorrow"]}}
+
+幫我訂一張去台中的高鐵票
+{"intent": "transport_ticket", "slots": {"place_name": ["台中"], "transport_type": ["高鐵"]}}
 ```
 
 It knows 60 intents (alarms, calendar, email, lists, music, weather, transport, smart home ...)
@@ -40,6 +46,8 @@ answers that are entirely right (the intent and every detail):
 <!-- compare -->
 | | English | French | Traditional Chinese | The three | Answers a program cannot read |
 |---|---:|---:|---:|---:|---:|
+| Before: the base model, told every name, the rules and 6 examples | 14.8% | 10.8% | 10.8% | 12.1% | 0.6% |
+| Before, helped more: the 8 closest training requests as its examples | 56.0% | 47.6% | 48.8% | 50.8% | 0.7% |
 | **After the training** | 69.8% | 65.4% | 62.4% | 65.9% | 0.0% |
 <!-- end -->
 

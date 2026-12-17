@@ -1,6 +1,6 @@
 """One request, one instruction.
 
-    docker compose run --rm lab python -m request_parser.ask "réveille-moi vendredi à neuf heures"
+    docker compose run --rm lab python -m request_parser.ask "mets du jazz dans le salon"
 """
 
 import sys
