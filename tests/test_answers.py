@@ -13,7 +13,7 @@ from request_parser.labels import read, slots_of, to_json
 from request_parser.nearest import Nearest
 from request_parser.prompt import CHAT_TEMPLATE, for_the_base_model, ours
 from request_parser.score import by_language, score
-from request_parser.train import ROOM, batches
+from request_parser.train import batches
 
 
 def row(language, intent, slots, said):
@@ -96,9 +96,9 @@ class Helpers(unittest.TestCase):
         import random
 
         lengths = [random.Random(i).randint(20, 400) for i in range(1000)]
-        found = batches(lengths, 16, random.Random(1))
+        found = batches(lengths, 16, 1024, random.Random(1))
         self.assertEqual(sorted(i for part in found for i in part), list(range(1000)))
-        self.assertTrue(all(len(part) <= 16 and len(part) * max(lengths[i] for i in part) <= ROOM for part in found))
+        self.assertTrue(all(len(part) <= 16 and len(part) * max(lengths[i] for i in part) <= 1024 for part in found))
 
 
 if __name__ == "__main__":

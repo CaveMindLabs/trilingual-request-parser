@@ -25,10 +25,6 @@ from .run_model import answers, device
 from .score import by_language
 from .settings import RUNS, SETTINGS, base
 
-# A step never holds more than this many words' pieces, padding included: one long request
-# must not fill the card by itself.
-ROOM = 2048
-
 
 def encode(tokenizer, row: dict) -> tuple[list[int], int]:
     """(the request then the answer, where the answer starts)"""
@@ -37,8 +33,10 @@ def encode(tokenizer, row: dict) -> tuple[list[int], int]:
     return question + answer, len(question)
 
 
-def batches(lengths: list[int], size: int, pick: random.Random) -> list[list[int]]:
-    """Requests of a similar length together, so that little is spent on padding; in random order."""
+def batches(lengths: list[int], size: int, room: int, pick: random.Random) -> list[list[int]]:
+    """Requests of a similar length together, so that little is spent on padding; in random order.
+    A step never holds more than `room` pieces of words, padding included: one long request must
+    not fill the card by itself."""
     order = list(range(len(lengths)))
     pick.shuffle(order)
     found = []
@@ -46,7 +44,7 @@ def batches(lengths: list[int], size: int, pick: random.Random) -> list[list[int
         block = sorted(order[start : start + 50 * size], key=lambda i: lengths[i])
         while block:
             part = [block.pop()]
-            while block and len(part) < size and (len(part) + 1) * lengths[part[0]] <= ROOM:
+            while block and len(part) < size and (len(part) + 1) * lengths[part[0]] <= room:
                 part.append(block.pop())
             found.append(part)
     pick.shuffle(found)
@@ -90,7 +88,12 @@ def main() -> None:
     ask.add_argument("--run", required=True, help="a name for this run")
     ask.add_argument("--steps", type=int, help="stop after N steps: to measure the time and the memory")
     ask.add_argument("--rows", type=int, help="only N examples: to try the script")
+    ask.add_argument("--change", action="append", default=[], metavar="NAME=VALUE", help="another value for one setting, for this run")
     given = ask.parse_args()
+    for change in given.change:
+        name, _, value = change.partition("=")
+        group = plan if name in plan else lora
+        group[name] = type(group[name])(json.loads(value))
     torch.manual_seed(plan["seed"])
     pick = random.Random(plan["seed"])
     home = RUNS / given.run
@@ -125,11 +128,12 @@ def main() -> None:
     dev = [row for row in read("dev") if row["check"]]
     if given.rows:
         dev = dev[:: max(1, len(dev) // 6)][:6]
-    epochs = [batches(lengths, plan["batch"], pick) for _ in range(plan["epochs"])]
+    epochs = [batches(lengths, plan["batch"], plan["room"], pick) for _ in range(plan["epochs"])]
     total = min(given.steps or 10**9, sum(len(e) for e in epochs))
     climb = max(1, round(total * plan["warmup"]))
     optimizer = torch.optim.AdamW(learned, lr=plan["learning_rate"], weight_decay=plan["weight_decay"])
     pace = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda s: (s + 1) / climb if s < climb else 0.5 * (1 + math.cos(math.pi * (s - climb) / max(1, total - climb))))
+    note(settings=plan, lora=lora)
     note(examples=len(examples), pieces=sum(lengths), steps=total, learned_weights=sum(p.numel() for p in learned))
 
     step, started, window, best = 0, time.time(), [], None
