@@ -125,8 +125,12 @@ Without training anything, to use the published model or to check the figures ab
 | One request | `python -m request_parser.ask "mets du jazz dans le salon"` |
 | The whole test again | `python -m request_parser.evaluate published` |
 
-The heavy files land in the folder `store`, never in git. Training again from zero gives very
-close figures, not identical ones: graphics cards round differently.
+The heavy files land in the folder `store`, never in git.
+
+Checked on a fresh copy of this repository, with the files brought from Hugging Face: the first 150
+test requests of each language, asked on a processor instead of the graphics card, gave the same
+answer, word for word, 448 times out of 450. Training again from zero gives very close figures, not
+identical ones: each chip rounds in its own way.
 
 ## How it was made
 
