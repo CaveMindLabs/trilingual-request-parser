@@ -1,0 +1,30 @@
+{
+  "intents": 60,
+  "slot_names": 55,
+  "languages": {
+    "en": {
+      "train": 11514,
+      "dev": 2033,
+      "test": 2974,
+      "without_slots_percent": 32.7,
+      "same_slot_twice_percent": 3.1,
+      "test_seen_word_for_word_in_training_percent": 0.7
+    },
+    "fr": {
+      "train": 11514,
+      "dev": 2033,
+      "test": 2974,
+      "without_slots_percent": 34.2,
+      "same_slot_twice_percent": 3.2,
+      "test_seen_word_for_word_in_training_percent": 5.0
+    },
+    "zh": {
+      "train": 11514,
+      "dev": 2033,
+      "test": 2974,
+      "without_slots_percent": 35.3,
+      "same_slot_twice_percent": 2.6,
+      "test_seen_word_for_word_in_training_percent": 10.1
+    }
+  }
+}

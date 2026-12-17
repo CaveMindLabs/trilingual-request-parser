@@ -24,6 +24,7 @@ warmup = 0.05           # the first part of the steps, where the rate climbs
 weight_decay = 0.01
 seed = 17
 
-[publish]
+[publish]                # on Hugging Face
+owner = "CaveMindLabs"
 model = "trilingual-request-parser"
 data = "trilingual-requests"

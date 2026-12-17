@@ -20,5 +20,6 @@ for who in base base-nearest; do python -m request_parser.evaluate "$who" --limi
 python -m request_parser.train --run smoke --rows 48 | tail -8
 python -m request_parser.evaluate ours --run smoke --limit 3 | tail -3
 python -m request_parser.release --run smoke
-python -m request_parser.ask "wake me up at nine"
+python -m request_parser.evaluate published --limit 3 | tail -3
+python -m request_parser.ask "wake me up at nine" | head -3
 echo "SMOKE: every step ran"

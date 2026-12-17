@@ -49,6 +49,14 @@ docker compose build
 | The trained model | `python -m request_parser.evaluate ours --run first` |
 | The tables above | `python -m request_parser.report` |
 
+To use the trained model without training it, or to check the published figures:
+
+| Step | Command, after `docker compose run --rm lab` |
+|---|---|
+| The model and the examples, from Hugging Face | `python -m request_parser.sync pull` |
+| One request | `python -m request_parser.ask "réveille-moi vendredi à neuf heures"` |
+| The whole test again | `python -m request_parser.evaluate published` |
+
 Every choice (the exact versions of the data and of the base model, the training's settings,
 the random seed) is in [settings.toml](settings.toml); the libraries' versions are in
 [requirements.txt](requirements.txt).
