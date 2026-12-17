@@ -19,18 +19,20 @@ graphics card (RTX 4060, 8 GB), on the three languages of Amazon's
 
 ### Was the training worth it?
 
-The same 500 requests in each language, which training never saw, and the share of answers that
-are **entirely right**: the intent, and every detail.
+The same 500 requests in each language, from the part kept out of the training, and the share of
+answers that are **entirely right**: the intent, and every detail.
 
 <!-- compare -->
+
 | | English | French | Traditional Chinese | The three | Answers a program cannot read |
 |---|---:|---:|---:|---:|---:|
 | Before: the base model, told every name, the rules and 6 examples | 14.8% | 10.8% | 10.8% | 12.1% | 0.6% |
 | Before, helped more: the 8 closest training requests as its examples | 56.0% | 47.6% | 48.8% | 50.8% | 0.7% |
 | **After the training** | 69.8% | 65.4% | 62.4% | 65.9% | 0.0% |
+
 <!-- end -->
 
-The base model is not left alone with the question: it is given the 60 intents, the 55 names of
+The base model is not left alone with the question. It is given the 60 intents, the 55 names of
 details, the rules and examples: about 800 tokens (pieces of words) for each request. The trained
 model is told one sentence: 32 tokens, the request included.
 
@@ -39,12 +41,14 @@ model is told one sentence: 32 tokens, the request included.
 The whole test part of MASSIVE, 2,974 requests per language:
 
 <!-- whole -->
+
 | Language | Intent right | Details right (F1) | Whole answer right | The dataset's paper, whole answer |
 |---|---:|---:|---:|---:|
 | English | 89.6% | 81.7% | **72.9%** (± 1.6) | 72.5% (± 1.6) |
 | French | 88.5% | 75.0% | **66.3%** (± 1.7) | 66.2% (± 1.7) |
 | Traditional Chinese | 85.0% | 74.9% | **63.5%** (± 1.7) | 61.0% (± 1.8) |
 | The three | 87.7% | 77.2% | **67.6%** (± 1.0) | |
+
 <!-- end -->
 
 The last column is their best model, mT5 Base, trained on the 51 languages at once
@@ -69,8 +73,8 @@ Many of the mistakes are cases where two people would not agree either:
 
 Others are plain mistakes: in "réveille-moi vendredi à neuf heures" the time came back as "neuf",
 without its "heures"; the single word "veganism" became a recipe, with a detail called `diet_type`,
-a name that does not exist. And some are the data's own: "will i need to carry
-around a brolly today" asks about an umbrella in English, and about a car in Chinese.
+a name that does not exist. And some are the data's own: "will i need to carry around a brolly
+today" asks about an umbrella in English, and about a car in Chinese.
 
 Short requests repeat in everyday speech, so 0.7% of the English test requests, 5.0% of the
 French and 10.1% of the Chinese ones are also, word for word, among the training ones. Without

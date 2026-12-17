@@ -54,7 +54,7 @@ def main() -> None:
     for file in (ROOT / "README.md", ROOT / "cards" / "MODEL_CARD.md"):
         if file.exists():
             text = file.read_text(encoding="utf-8")
-            file.write_text(MARKS.sub(lambda m: m.group(1) + tables[m.group(2)] + m.group(3), text), encoding="utf-8")
+            file.write_text(MARKS.sub(lambda m: f"{m.group(1)}\n{tables[m.group(2)]}\n{m.group(3)}", text), encoding="utf-8")
     print(tables["compare"], tables["whole"], sep="\n\n")
 
 

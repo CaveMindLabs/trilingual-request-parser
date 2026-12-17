@@ -40,26 +40,30 @@ and 55 kinds of details; `schema.json`, in this folder, names them all.
 
 ## How good it is
 
-On requests that training never saw. The same 500 requests in each language, and the share of
+The same 500 requests in each language, from the part kept out of the training, and the share of
 answers that are entirely right (the intent and every detail):
 
 <!-- compare -->
+
 | | English | French | Traditional Chinese | The three | Answers a program cannot read |
 |---|---:|---:|---:|---:|---:|
 | Before: the base model, told every name, the rules and 6 examples | 14.8% | 10.8% | 10.8% | 12.1% | 0.6% |
 | Before, helped more: the 8 closest training requests as its examples | 56.0% | 47.6% | 48.8% | 50.8% | 0.7% |
 | **After the training** | 69.8% | 65.4% | 62.4% | 65.9% | 0.0% |
+
 <!-- end -->
 
 On the whole test part of MASSIVE, 2,974 requests per language:
 
 <!-- whole -->
+
 | Language | Intent right | Details right (F1) | Whole answer right | The dataset's paper, whole answer |
 |---|---:|---:|---:|---:|
 | English | 89.6% | 81.7% | **72.9%** (± 1.6) | 72.5% (± 1.6) |
 | French | 88.5% | 75.0% | **66.3%** (± 1.7) | 66.2% (± 1.7) |
 | Traditional Chinese | 85.0% | 74.9% | **63.5%** (± 1.7) | 61.0% (± 1.8) |
 | The three | 87.7% | 77.2% | **67.6%** (± 1.0) | |
+
 <!-- end -->
 
 The last column is the best model of the dataset's authors (mT5 Base, trained on the 51
