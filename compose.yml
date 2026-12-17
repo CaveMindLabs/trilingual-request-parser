@@ -18,10 +18,6 @@ services:
       TOKENIZERS_PARALLELISM: "false"
       USE_HUB_KERNELS: "NO"        # transformers would fetch extra code by itself, at no fixed version
       HF_TOKEN: ${HF_TOKEN:-}
-      # For a slow connection: one block at a time, and patience.
-      HF_XET_FIXED_UPLOAD_CONCURRENCY: "1"
-      HF_XET_CLIENT_RETRY_MAX_ATTEMPTS: "20"
-      HF_XET_CLIENT_RETRY_MAX_DURATION: "3600s"
     deploy:
       resources:
         reservations:

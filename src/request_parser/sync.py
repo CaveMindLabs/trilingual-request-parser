@@ -8,9 +8,15 @@ the published test again. push creates the two repositories, private the first t
 """
 
 import hashlib
+import os
 import shutil
 import sys
 import time
+
+if sys.argv[1:] == ["push"]:
+    # Read when huggingface_hub is imported, so set before. Its newer way sends blocks of 64 MB
+    # in one go, and a slow connection drops before the end of each, for ever.
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 
 from huggingface_hub import HfApi, snapshot_download
 
