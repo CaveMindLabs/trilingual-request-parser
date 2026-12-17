@@ -7,8 +7,10 @@ pull brings the trained model and the examples it learned from: enough to use it
 the published test again. push creates the two repositories, private the first time.
 """
 
+import hashlib
 import shutil
 import sys
+import time
 
 from huggingface_hub import HfApi, snapshot_download
 
@@ -27,15 +29,41 @@ def pull() -> None:
         shutil.copy(file, DATA)
 
 
+def send(api: HfApi, kind: str, name: str, folder) -> None:
+    """File by file, the small ones first, each tried again when the connection drops; a file
+    that is already there, the same, is not sent again. So a stopped push goes on where it was."""
+    there = {file.rfilename: file for file in api.repo_info(name, repo_type=kind, files_metadata=True).siblings}
+    files = sorted((f for f in folder.rglob("*") if f.is_file() and ".cache" not in f.parts), key=lambda f: f.stat().st_size)
+    for number, file in enumerate(files, 1):
+        path, known = file.relative_to(folder).as_posix(), None
+        if path in there and there[path].lfs:
+            known = there[path].lfs.sha256 == hashlib.sha256(file.read_bytes()).hexdigest()
+        for attempt in range(1, 13):
+            if known:
+                break
+            try:
+                api.upload_file(path_or_fileobj=file, path_in_repo=path, repo_id=name, repo_type=kind, commit_message=f"{path}")
+                break
+            except Exception as problem:  # the network: wait, then the same file again
+                print(f"  {path}, attempt {attempt}: {type(problem).__name__}: {str(problem)[:160]}", flush=True)
+                time.sleep(min(300, 15 * attempt))
+        else:
+            sys.exit(f"{path} could not be sent: run this again later, the files already sent stay")
+        print(f"{name}: {number} of {len(files)}, {path}, {file.stat().st_size / 2**20:.1f} MB {'already there' if known else 'sent'}", flush=True)
+    kept = {f.relative_to(folder).as_posix() for f in files} | {".gitattributes"}
+    for path in set(there) - kept:
+        api.delete_file(path, name, repo_type=kind)
+    api.super_squash_history(name, repo_type=kind, commit_message="The files of this version")
+
+
 def push() -> None:
     api = HfApi()
     print("signed in as", api.whoami()["name"])
     shutil.copy(ROOT / "cards" / "MODEL_CARD.md", RELEASE / "model" / "README.md")
     shutil.copy(ROOT / "cards" / "DATA_CARD.md", RELEASE / "data" / "README.md")
-    for folder, (kind, name) in PLACES.items():
+    for folder, (kind, name) in reversed(PLACES.items()):  # the small one first
         api.create_repo(name, repo_type=kind, private=True, exist_ok=True)
-        sent = api.upload_folder(repo_id=name, repo_type=kind, folder_path=RELEASE / folder, commit_message="The files of this version", ignore_patterns=[".cache/*"])
-        print(name, sent.commit_url)
+        send(api, kind, name, RELEASE / folder)
 
 
 if __name__ == "__main__":

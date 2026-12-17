@@ -30,7 +30,7 @@ def main() -> None:
     end = tokenizer.convert_tokens_to_ids(END)
     model.config.use_cache = True
     model.generation_config = GenerationConfig(do_sample=False, max_new_tokens=220, eos_token_id=end, pad_token_id=tokenizer.pad_token_id)
-    model.save_pretrained(out)
+    model.save_pretrained(out, max_shard_size="400MB")  # several files: a slow connection can send them one by one
     tokenizer.chat_template = CHAT_TEMPLATE
     tokenizer.save_pretrained(out)
     shutil.copytree(adapter, out / "adapter", ignore=shutil.ignore_patterns("README.md"))
