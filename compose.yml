@@ -1,0 +1,27 @@
+# docker compose run --rm lab python -m request_parser.<step>
+#
+# The heavy files (the base model, the examples, the trained model) never go in git: they
+# come from Hugging Face and land in the folder "store", next to this file. To keep them
+# somewhere else, copy .env.example to .env and choose.
+name: trilingual-request-parser
+services:
+  lab:
+    build: .
+    image: trilingual-request-parser:local
+    working_dir: /work
+    volumes:
+      - .:/work
+      - ${STORE_FOLDER:-./store}:/store
+    environment:
+      HF_HOME: /store/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+volumes:
+  store:

@@ -1,0 +1,7 @@
+{
+  "what": "The dataset's own paper: its best model, mT5 Base (text to text), trained on the 51 languages at once",
+  "source": "MASSIVE, FitzGerald et al., 2022, arXiv 2204.08582, tables 7, 8 and 9",
+  "en": {"intent": 87.9, "slots": 81.6, "whole": 72.5, "whole_margin": 1.6},
+  "fr": {"intent": 86.9, "slots": 75.6, "whole": 66.2, "whole_margin": 1.7},
+  "zh": {"intent": 82.9, "slots": 72.9, "whole": 61.0, "whole_margin": 1.8}
+}

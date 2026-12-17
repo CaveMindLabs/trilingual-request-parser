@@ -1,0 +1,29 @@
+# Every choice behind the published model, in one place.
+
+[data]
+name = "AmazonScience/massive"                          # licence CC BY 4.0
+revision = "ed58ac423a2f4121720918bf5301577edce4ffd3"   # its Parquet copy on Hugging Face
+languages = { en = "en-US", fr = "fr-FR", zh = "zh-TW" }
+
+[base]
+name = "Qwen/Qwen3-1.7B"                                # licence Apache 2.0
+revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+
+[lora]
+rank = 16
+alpha = 32
+dropout = 0.05
+modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+[training]
+four_bit = false        # true for a card with less memory: slower, about 2.5 GB less
+epochs = 3
+batch = 16
+learning_rate = 2e-4
+warmup = 0.05           # the first part of the steps, where the rate climbs
+weight_decay = 0.01
+seed = 17
+
+[publish]
+model = "trilingual-request-parser"
+data = "trilingual-requests"
