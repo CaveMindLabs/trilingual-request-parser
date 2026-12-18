@@ -99,7 +99,7 @@ temperature 0.
 You need Docker, an NVIDIA card with 8 GB of memory and about 20 GB of disk.
 
 ```bash
-git clone https://github.com/gildasZ/trilingual-request-parser.git
+git clone https://github.com/CaveMindLabs/trilingual-request-parser.git
 cd trilingual-request-parser
 docker compose build
 ```

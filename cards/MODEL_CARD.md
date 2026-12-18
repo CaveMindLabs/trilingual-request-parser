@@ -91,7 +91,7 @@ request as the user's message, at temperature 0.
 34,542 training requests of three languages of
 [MASSIVE](https://huggingface.co/datasets/AmazonScience/massive), on the graphics card of a laptop
 (RTX 4060, 8 GB). The code, every setting and the scripts that produced these tables are on
-[GitHub](https://github.com/gildasZ/trilingual-request-parser). The folder `adapter` holds the
+[GitHub](https://github.com/CaveMindLabs/trilingual-request-parser). The folder `adapter` holds the
 learned weights alone.
 
 ## What it cannot do

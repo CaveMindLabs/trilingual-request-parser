@@ -26,7 +26,7 @@ wants (the *intent*, one of 60) and the details (the *slots*, 55 kinds).
 These are the examples behind the model
 [CaveMindLabs/trilingual-request-parser](https://huggingface.co/CaveMindLabs/trilingual-request-parser);
 the code that prepares them is on
-[GitHub](https://github.com/gildasZ/trilingual-request-parser).
+[GitHub](https://github.com/CaveMindLabs/trilingual-request-parser).
 
 ## Where they come from
 
